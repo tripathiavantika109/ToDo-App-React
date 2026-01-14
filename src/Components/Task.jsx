@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TiTick } from "react-icons/ti";
 
 const Task = () => {
@@ -7,11 +7,23 @@ const Task = () => {
   const [editId, seteditId] = useState(null);
   const [edittext, setEdittext] = useState("");
 
-  const HandleSubmit = (e) => {
+   useEffect(()=>{
+      try{
+        const storedata= localStorage.getItem("tasks");
+        const data= storedata? JSON.parse(storedata):[];
+        if(Array.isArray(data)) setTasks(data)
+      }catch{
+          setTasks([])
+      }},[])
+  
+   useEffect(()=>{
+   localStorage.setItem("tasks",JSON.stringify(tasks));
+   },[tasks])
+
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setTasks([...tasks, {task, Completed: false }]);
+    setTasks([...tasks, {task, completed: false }]);
     setTask("");
-    console.log(tasks);
   };
 
    const startEdit=(i)=>{
@@ -22,13 +34,14 @@ const Task = () => {
    const saveEdit=(i)=>{
      const updateTask=[...tasks];
      updateTask[i].task=edittext;
+     setTasks(updateTask)
      seteditId(null);
      setEdittext("");
    }
    
-   const ToggleComplete = (i) => {
+   const toggleComplete = (i) => {
     const updatedTask=[...tasks];
-    updatedTask[i].Completed=!updatedTask[i].Completed;
+    updatedTask[i].completed=!updatedTask[i].completed;
     setTasks(updatedTask);
   };
 
@@ -47,7 +60,7 @@ const Task = () => {
           <div className="flex items-center justify-between my-3">
             <div className="flex items-center gap-3 mt-2 ">
               <TiTick
-              onClick={()=>ToggleComplete(i)}
+              onClick={()=>toggleComplete(i)}
               className='cursor-pointer text-xl'
                />
              {editId===i?(
@@ -57,7 +70,7 @@ const Task = () => {
                onChange={(e)=>setEdittext(e.target.value)}
              />
              ):(
-                 <p className="text-lg font-semibold text-gray-700">{t.task}</p>
+                 <p className={`text-lg font-semibold text-gray-700 ${t.completed?"line-through text-gray-600":""} `}>{t.task}</p>
              )}
             </div>
 
@@ -94,12 +107,12 @@ const Task = () => {
         <h1 className="text-3xl font-semibold">To-Do List</h1>
       </div>
 
-      <form className="flex items-center gap-5 mt-4" onSubmit={HandleSubmit}>
+      <form className="flex items-center gap-5 mt-4" onSubmit={handleSubmit}>
         <input
           onChange={(e) => {
             setTask(e.target.value);
           }}
-          className="w-[90px]bg-transparent border-b border-gray-900 outline-none px-2 py-1 placeholder: text-slate-600"
+          className="bg-transparent border-b border-gray-900 outline-none px-2 py-1 placeholder: text-slate-600"
           type="text"
           value={task}
           placeholder="Add your task ..."
